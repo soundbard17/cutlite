@@ -3,6 +3,7 @@
 // ============================================================================
 
 const AUTOSAVE_KEY = 'cutlite_studio_autosave_v4';
+const PROJECTS_KEY = 'cutlite_studio_projects_v1';
 const COLOR_PRESETS_KEY = 'cutlite_studio_color_presets_v4';
 const TEXT_PRESETS_KEY = 'cutlite_studio_text_presets_v4';
 
@@ -10,6 +11,9 @@ const canvas = document.getElementById('previewCanvas');
 const ctx = canvas.getContext('2d');
 
 const state = {
+  currentProjectId: null,
+  currentProjectName: 'Untitled Project',
+  projects: [],
   ratio: '16:9',
   clips: [],
   mediaMap: {}, // mediaId -> { url, el, name, type, duration }
@@ -222,6 +226,21 @@ function saveAutoSaveNow() {
     const savedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const payload = { ratio: state.ratio, clips: state.clips, savedAt };
     localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+
+    if (state.currentProjectId) {
+      const idx = state.projects.findIndex(p => p.id === state.currentProjectId);
+      const projObj = {
+        id: state.currentProjectId,
+        name: state.currentProjectName,
+        ratio: state.ratio,
+        clips: state.clips,
+        updatedAt: savedAt
+      };
+      if (idx >= 0) state.projects[idx] = projObj;
+      else state.projects.unshift(projObj);
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+    }
+
     const badge = document.getElementById('autoSaveBadge');
     if (badge) {
       badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved • ${savedAt}`;
@@ -238,41 +257,109 @@ function scheduleAutoSave() {
 
 function loadAutoSavedProject() {
   try {
+    const rawProjs = localStorage.getItem(PROJECTS_KEY);
+    if (rawProjs) state.projects = JSON.parse(rawProjs) || [];
+    renderHomeProjects();
+
     const raw = localStorage.getItem(AUTOSAVE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (data && Array.isArray(data.clips)) {
-      state.clips = data.clips;
-      if (data.ratio) setCanvasRatio(data.ratio);
-      const needsRelink = state.clips.some(c => (c.type === 'video' || c.type === 'audio' || c.type === 'image') && !state.mediaMap[c.mediaId]);
-      const notice = document.getElementById('relinkNotice');
-      if (notice) notice.classList.toggle('hidden', !needsRelink);
-      const badge = document.getElementById('autoSaveBadge');
-      if (badge && data.savedAt) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Restored • ${data.savedAt}`;
-      }
+    if (data && Array.isArray(data.clips) && data.clips.length > 0 && state.projects.length === 0) {
+      state.projects.push({
+        id: uid('proj'),
+        name: 'Recovered Project',
+        ratio: data.ratio || '16:9',
+        clips: data.clips,
+        updatedAt: data.savedAt || 'Just now'
+      });
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+      renderHomeProjects();
     }
   } catch (e) {
     console.warn('Restore failed:', e);
   }
 }
 
-// ============================================================================
-// MEDIA IMPORT (FIXED: FULL DURATION + AUTOMATIC RELINKING)
-// ============================================================================
-function handleFiles(fileList, audioOnly = false) {
-  Array.from(fileList || []).forEach(file => {
-    const url = URL.createObjectURL(file);
-    const mediaId = uid('media');
+function showHomeScreen(show) {
+  const el = document.getElementById('homeScreen');
+  if (!el) return;
+  el.classList.toggle('hidden', !show);
+  if (show) {
+    togglePlay(false);
+    renderHomeProjects();
+  }
+}
 
-    if (file.type.startsWith('video/') && !audioOnly) {
-      const vid = document.createElement('video');
-      vid.src = url;
-      vid.preload = 'auto';
-      vid.playsInline = true;
-      vid.onloadedmetadata = () => {
-        const fullDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 5;
-        state.mediaMap[mediaId] = { url, el: vid, name: file.name, type: 'video', duration: fullDur };
+function renderHomeProjects() {
+  const grid = document.getElementById('homeProjectsGrid');
+  const countEl = document.getElementById('homeProjectCount');
+  if (!grid) return;
+  if (countEl) countEl.textContent = `${state.projects.length} project${state.projects.length === 1 ? '' : 's'}`;
+
+  if (!state.projects.length) {
+    grid.innerHTML = `
+      <div class="col-span-full rounded-2xl border border-dashed border-gray-700 bg-bgPanel/60 p-10 text-center">
+        <p class="text-sm text-gray-300 font-medium mb-1">No projects yet</p>
+        <p class="text-xs text-gray-500">Click <strong class="text-accent">+ Create Project</strong> above to start editing.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = state.projects.map(p => `
+    <div onclick="openProjectById('${p.id}')" class="group rounded-2xl bg-bgPanel hover:bg-bgElevated border border-borderSubtle hover:border-accent/60 p-4 cursor-pointer transition-all flex flex-col justify-between gap-4">
+      <div>
+        <div class="h-28 rounded-xl bg-gradient-to-br from-slate-900 to-cyan-950/60 border border-borderSubtle mb-3 flex items-center justify-center relative">
+          <span class="text-xs font-mono font-bold text-accent/80">${p.ratio || '16:9'}</span>
+          <span class="absolute bottom-2 right-2 text-[10px] bg-black/60 text-gray-300 px-2 py-0.5 rounded-full">${(p.clips || []).length} clips</span>
+        </div>
+        <div class="font-bold text-sm text-white truncate">${p.name || 'Untitled Project'}</div>
+        <div class="text-[11px] text-gray-500 mt-0.5">Saved • ${p.updatedAt || 'Recently'}</div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="deleteProjectById(event, '${p.id}')" class="text-[11px] text-gray-500 hover:text-red-400 px-2 py-1 rounded hover:bg-red-500/10 transition-colors">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.createNewProjectFromHome = function() {
+  const num = state.projects.length + 1;
+  const proj = {
+    id: uid('proj'),
+    name: `Project ${num}`,
+    ratio: '16:9',
+    clips: [],
+    updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+  state.projects.unshift(proj);
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+  openProjectById(proj.id);
+};
+
+window.openProjectById = function(id) {
+  const proj = state.projects.find(p => p.id === id);
+  if (!proj) return;
+  state.currentProjectId = proj.id;
+  state.currentProjectName = proj.name;
+  state.clips = JSON.parse(JSON.stringify(proj.clips || []));
+  state.selectedClipId = null;
+  state.currentTime = 0;
+  setCanvasRatio(proj.ratio || '16:9');
+  const needsRelink = state.clips.some(c => (c.type === 'video' || c.type === 'audio' || c.type === 'image') && !state.mediaMap[c.mediaId]);
+  document.getElementById('relinkNotice')?.classList.toggle('hidden', !needsRelink);
+  renderTimeline();
+  renderFrame();
+  showHomeScreen(false);
+  showToast(`Opened ${proj.name}`);
+};
+
+window.deleteProjectById = function(e, id) {
+  e.stopPropagation();
+  state.projects = state.projects.filter(p => p.id !== id);
+  localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+  renderHomeProjects();
+  showToast('Project deleted');
+};
         renderMediaLibrary();
 
         // Automatically relink if an auto-saved clip with the same filename exists
@@ -958,6 +1045,11 @@ function bindEvents() {
   });
 
   // Header & Playback Buttons
+  document.getElementById('btnCreateProjectHome')?.addEventListener('click', () => window.createNewProjectFromHome());
+  document.getElementById('btnGoHome')?.addEventListener('click', () => {
+    saveAutoSaveNow();
+    showHomeScreen(true);
+  });
   document.getElementById('btnRatio169')?.addEventListener('click', () => { setCanvasRatio('16:9'); saveAutoSaveNow(); });
   document.getElementById('btnRatio916')?.addEventListener('click', () => { setCanvasRatio('9:16'); saveAutoSaveNow(); });
   document.getElementById('btnUndo')?.addEventListener('click', undo);
