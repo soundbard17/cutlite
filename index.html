@@ -29,10 +29,44 @@
 </head>
 <body class="h-screen w-screen flex flex-col select-none">
 
+  <!-- CAPCUT-STYLE HOMEPAGE / PROJECTS DASHBOARD -->
+  <div id="homeScreen" class="fixed inset-0 z-50 bg-bgBase flex flex-col overflow-y-auto">
+    <div class="max-w-5xl w-full mx-auto px-6 py-8 flex-1 flex flex-col">
+      <!-- Home Header -->
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+            <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold text-white tracking-tight">CutLite Studio</h1>
+            <p class="text-xs text-gray-400">Your local CapCut-style facecam editor</p>
+          </div>
+        </div>
+        <button id="btnCreateProjectHome" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition-all">
+          + Create Project
+        </button>
+      </div>
+
+      <!-- Recent Projects Grid -->
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xs uppercase tracking-wider font-bold text-gray-400">Recent Projects</h2>
+        <span id="homeProjectCount" class="text-xs text-gray-500">0 projects</span>
+      </div>
+
+      <div id="homeProjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
   <!-- TOP HEADER BAR -->
   <header class="h-12 shrink-0 bg-bgPanel border-b border-borderSubtle px-3 flex items-center justify-between gap-2 z-30">
     <!-- Left: Brand + Auto-Save Status -->
     <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btnGoHome" title="Back to Projects" class="px-2 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-300 hover:text-white transition-colors">
+        ← Home
+      </button>
       <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
         <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
           <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
