@@ -249,7 +249,31 @@ return;
 }
 ​grid.innerHTML = state.projects.map(p => <div onclick="openProjectById('${p.id}')" class="group rounded-2xl bg-bgPanel hover:bg-bgElevated border border-borderSubtle hover:border-accent/60 p-4 cursor-pointer transition-all flex flex-col justify-between gap-4"> <div> <div class="h-28 rounded-xl bg-gradient-to-br from-slate-900 to-cyan-950/60 border border-borderSubtle mb-3 flex items-center justify-center relative"> <span class="text-xs font-mono font-bold text-accent/80">${p.ratio || '16:9'}</span> <span class="absolute bottom-2 right-2 text-[10px] bg-black/60 text-gray-300 px-2 py-0.5 rounded-full">${(p.clips || []).length} clips</span> </div> <div class="font-bold text-sm text-white truncate">${p.name || 'Untitled Project'}</div> <div class="text-[11px] text-gray-500 mt-0.5">Saved • ${p.updatedAt || 'Recently'}</div> </div> <div class="flex justify-end"> <button onclick="deleteProjectById(event, '${p.id}')" class="text-[11px] text-gray-500 hover:text-red-400 px-2 py-1 rounded hover:bg-red-500/10 transition-colors">Delete</button> </div> </div>).join('');
 }
-​window.createNewProjectFromHome = function() {
+​// ... existing code ...
+window.createNewProjectFromHome = function() {
+  try {
+    const num = (state.projects ? state.projects.length : 0) + 1;
+    const proj = {
+      id: uid('proj'),
+      name: `Project ${num}`,
+      ratio: '16:9',
+      clips: [],
+      updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    if (!Array.isArray(state.projects)) state.projects = [];
+    state.projects.unshift(proj);
+    try {
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+    } catch (storageErr) {
+      console.warn('localStorage save skipped:', storageErr);
+    }
+    window.openProjectById(proj.id);
+  } catch (err) {
+    console.error('Create Project Error:', err);
+    showToast('Error: ' + err.message);
+  }
+};
+// ... existing code ...
 const num = state.projects.length + 1;
 const proj = {
 id: uid('proj'),
