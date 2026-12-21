@@ -1,624 +1,263 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CutLite Studio v4 — Facecam Video Editor</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            bgBase: '#0b0d12',
-            bgPanel: '#12161f',
-            bgElevated: '#1a202c',
-            borderSubtle: '#232a38',
-            accent: '#00e5ff'
-          }
-        }
-      }
-    };
-  </script>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CutLite Studio v5 — AI Facecam Video Editor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+fontFamily: { sans: ['Inter', 'sans-serif'] },
+colors: {
+bgBase: '#0b0d12',
+bgPanel: '#12161f',
+bgElevated: '#1a202c',
+borderSubtle: '#232a38',
+accent: '#00e5ff'
+}
+}
+}
+};
+</script>
+<link rel="stylesheet" href="style.css" />
 </head>
 <body class="h-screen w-screen flex flex-col select-none">
-
-  <!-- CAPCUT-STYLE HOMEPAGE / PROJECTS DASHBOARD -->
-  <div id="homeScreen" class="fixed inset-0 z-50 bg-bgBase flex flex-col overflow-y-auto">
-    <div class="max-w-5xl w-full mx-auto px-6 py-8 flex-1 flex flex-col">
-      <!-- Home Header -->
-      <div class="flex items-center justify-between mb-8">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-            <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-xl font-extrabold text-white tracking-tight">CutLite Studio</h1>
-            <p class="text-xs text-gray-400">Your local CapCut-style facecam editor</p>
-          </div>
-        </div>
-        <button id="btnCreateProjectHome" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition-all">
-          + Create Project
-        </button>
-      </div>
-
-      <!-- Recent Projects Grid -->
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xs uppercase tracking-wider font-bold text-gray-400">Recent Projects</h2>
-        <span id="homeProjectCount" class="text-xs text-gray-500">0 projects</span>
-      </div>
-
-      <div id="homeProjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </div>
-  </div>
-
-  <!-- TOP HEADER BAR -->
-  <header class="h-12 shrink-0 bg-bgPanel border-b border-borderSubtle px-3 flex items-center justify-between gap-2 z-30">
-    <!-- Left: Brand + Auto-Save Status -->
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button id="btnGoHome" title="Back to Projects" class="px-2 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-300 hover:text-white transition-colors">
-        ← Home
-      </button>
-      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
-        <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
-        </svg>
-      </div>
-      <div class="truncate flex items-center gap-2">
-        <span class="font-bold tracking-tight text-white text-sm">CutLite Studio</span>
-        <span class="hidden sm:inline text-[10px] font-semibold text-accent px-2 py-0.5 rounded-full bg-accent/10 border border-accent/30">v4 • Creative Assets</span>
-        <span id="autoSaveBadge" class="hidden md:inline-flex items-center gap-1.5 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Ready
-        </span>
-      </div>
-    </div>
-
-    <!-- Center: Undo/Redo + Project Controls -->
-    <div class="hidden lg:flex items-center gap-1.5">
-      <button id="btnUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-gray-300 hover:text-white disabled:opacity-40 transition-colors">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
-      </button>
-      <button id="btnRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-gray-300 hover:text-white disabled:opacity-40 transition-colors">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
-      </button>
-      <div class="h-4 w-px bg-borderSubtle mx-1"></div>
-      <button id="btnSaveProject" class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-200 transition-colors">Save .json</button>
-      <label class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-200 cursor-pointer transition-colors">
-        Open
-        <input id="openProjectInput" type="file" accept=".json,.cutlite.json" class="hidden" />
-      </label>
-      <button id="btnNewProject" class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-red-500/20 border border-borderSubtle hover:border-red-500/40 text-[11px] font-medium text-gray-300 hover:text-red-300 transition-colors">New</button>
-    </div>
-
-    <!-- Right: Aspect Ratio + Export -->
-    <div class="flex items-center gap-2">
-      <div class="flex bg-bgBase p-0.5 rounded-lg border border-borderSubtle text-[11px]">
-        <button id="btnRatio169" class="px-2.5 py-1 rounded-md font-semibold bg-bgElevated text-accent transition-all">16:9</button>
-        <button id="btnRatio916" class="px-2.5 py-1 rounded-md font-semibold text-gray-400 hover:text-white transition-all">9:16</button>
-      </div>
-      <button id="btnExport" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition-all">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span id="exportBtnText">Export .webm</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- MAIN WORKSPACE (3 Columns) -->
-  <div class="flex-1 flex min-h-0 overflow-hidden">
-
-    <!-- 1. LEFT PANEL: 6 Creative Asset Tabs -->
-    <aside class="w-72 lg:w-80 shrink-0 bg-bgPanel border-r border-borderSubtle flex flex-col min-h-0">
-      <div class="grid grid-cols-6 border-b border-borderSubtle bg-bgBase/50 text-[10px]">
-        <button data-left-tab="media" class="left-tab-btn py-2.5 font-semibold text-accent border-b-2 border-accent flex items-center justify-center">Media</button>
-        <button data-left-tab="broll" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">B-Roll</button>
-        <button data-left-tab="text" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Text</button>
-        <button data-left-tab="stickers" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Stickers</button>
-        <button data-left-tab="transitions" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Trans.</button>
-        <button data-left-tab="presets" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Presets</button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-3 space-y-3">
-        <!-- MEDIA TAB -->
-        <div id="leftTabMedia" class="space-y-3">
-          <label id="dropZone" class="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-gray-600 hover:border-accent bg-bgBase/60 cursor-pointer transition-colors text-center group">
-            <input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple class="hidden" />
-            <div class="w-9 h-9 rounded-full bg-bgElevated group-hover:bg-accent/15 flex items-center justify-center text-gray-300 group-hover:text-accent mb-2 transition-colors">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            </div>
-            <span class="text-xs font-medium text-gray-200">Import Video / Audio / Image</span>
-            <span class="text-[10px] text-gray-500 mt-0.5">100% Local — Zero Upload</span>
-          </label>
-
-          <button id="btnLoadDemo" class="w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-cyan-500/20 to-teal-500/20 hover:from-cyan-500/30 hover:to-teal-500/30 border border-accent/40 text-accent text-xs font-semibold flex items-center justify-center gap-2 transition-all">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            Load Demo Facecam Clip
-          </button>
-
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-2">Project Media</div>
-            <div id="mediaLibraryList" class="space-y-1.5 text-xs text-gray-400">
-              <p class="text-[11px] text-gray-500 italic py-2">No media imported yet. Click Demo above or import a local file.</p>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-borderSubtle">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-2">Audio / BGM</div>
-            <label class="w-full py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-all mb-2">
-              <input id="audioOnlyInput" type="file" accept="audio/*" multiple class="hidden" />
-              + Import Audio / BGM
-            </label>
-            <div id="audioLibraryList" class="space-y-1.5 text-xs text-gray-400"></div>
-          </div>
-        </div>
-
-        <!-- B-ROLL TAB -->
-        <div id="leftTabBroll" class="hidden space-y-3">
-          <div class="text-[11px] text-gray-400 bg-bgBase/60 p-2.5 rounded-lg border border-borderSubtle">
-            6 procedural animated Canvas B-Roll clips — instant playback & fully color-gradable.
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-broll="grid" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-accent text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-slate-900 to-cyan-950 border border-cyan-500/30 flex items-center justify-center text-[10px] font-mono text-cyan-300">#GRID</div>
-              <div class="text-[11px] font-medium text-gray-200">Dark Grid Motion</div>
-              <div class="text-[9px] text-gray-500">Tech / Business</div>
-            </button>
-            <button data-broll="bokeh" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-amber-400 text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-amber-950 to-stone-900 border border-amber-500/30 flex items-center justify-center text-[10px] text-amber-300">● ○ ●</div>
-              <div class="text-[11px] font-medium text-gray-200">Floating Bokeh</div>
-              <div class="text-[9px] text-gray-500">Cinematic Glow</div>
-            </button>
-            <button data-broll="glitch" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-pink-400 text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-zinc-900 to-fuchsia-950 border border-pink-500/30 flex items-center justify-center text-[10px] font-mono text-pink-300">▓▒░</div>
-              <div class="text-[11px] font-medium text-gray-200">Glitch Static</div>
-              <div class="text-[9px] text-gray-500">Hook / Flash</div>
-            </button>
-            <button data-broll="aura" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-indigo-400 text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-indigo-950 via-purple-900 to-teal-900 border border-indigo-400/30 flex items-center justify-center text-[10px] text-indigo-200">〰</div>
-              <div class="text-[11px] font-medium text-gray-200">Gradient Aura</div>
-              <div class="text-[9px] text-gray-500">Minimal Wave</div>
-            </button>
-            <button data-broll="spotlight" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-gray-400 text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-[radial-gradient(circle,_#475569_0%,_#09090b_80%)] border border-gray-600 flex items-center justify-center text-[10px] text-gray-200">◎</div>
-              <div class="text-[11px] font-medium text-gray-200">Spotlight Focus</div>
-              <div class="text-[9px] text-gray-500">Dramatic BG</div>
-            </button>
-            <button data-broll="countdown" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-emerald-400 text-left transition-all">
-              <div class="h-12 rounded-lg mb-2 bg-zinc-900 border border-emerald-500/40 flex items-center justify-center text-sm font-bold text-emerald-300">3-2-1</div>
-              <div class="text-[11px] font-medium text-gray-200">Countdown 3-2-1</div>
-              <div class="text-[9px] text-gray-500">3s Intro Timer</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- TEXT & TEMPLATES TAB -->
-        <div id="leftTabText" class="hidden space-y-3">
-          <button id="btnAddText" class="w-full py-2 px-3 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
-            + Add Default Text Overlay
-          </button>
-          <label class="w-full py-2 px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all">
-            <input id="srtFileInput" type="file" accept=".srt" class="hidden" />
-            Import .SRT Subtitles
-          </label>
-          <div class="space-y-2 pt-1">
-            <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">7 YouTube Text Templates</div>
-            <button data-text-preset="lowerThird" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="border-l-4 border-accent pl-2">
-                <div class="font-bold text-white text-xs">YOUR NAME • CREATOR</div>
-                <div class="text-[10px] text-gray-400">Lower Third Bar • Slide</div>
-              </div>
-            </button>
-            <button data-text-preset="hook" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-extrabold text-yellow-300 text-xs bg-black/80 inline-block px-2 py-0.5 rounded">WATCH THIS FIRST!</div>
-              <div class="text-[10px] text-gray-500 mt-1">Bold Hook Caption • Pop Up</div>
-            </button>
-            <button data-text-preset="cinematic" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-semibold text-white text-xs tracking-[0.2em]">CINEMATIC TITLE</div>
-              <div class="text-[10px] text-gray-500 mt-0.5">Clean tracked white • Fade</div>
-            </button>
-            <button data-text-preset="cta" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-bold text-white text-[11px] bg-red-600 inline-block px-2.5 py-0.5 rounded-full">SUBSCRIBE</div>
-              <div class="text-[10px] text-gray-500 mt-1">Subscribe CTA Pill • Pop Up</div>
-            </button>
-            <button data-text-preset="chapter" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-bold text-accent text-xs">01. INTRO</div>
-              <div class="text-[10px] text-gray-500">Chapter Marker • Slide</div>
-            </button>
-            <button data-text-preset="quote" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-medium text-gray-100 text-xs bg-slate-900 border border-gray-600 inline-block px-2 py-0.5 rounded">"Key takeaway here"</div>
-              <div class="text-[10px] text-gray-500 mt-1">Quote Box • Fade</div>
-            </button>
-            <button data-text-preset="typewriter" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
-              <div class="font-mono text-emerald-300 text-xs">Typing caption...|</div>
-              <div class="text-[10px] text-gray-500 mt-0.5">Typewriter Subtitle</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- STICKERS TAB -->
-        <div id="leftTabStickers" class="hidden space-y-3">
-          <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">YouTube CTA & Creator Badges</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-sticker="🔔 SUBSCRIBE" class="sticker-btn py-2 px-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 text-xs font-bold">🔔 SUBSCRIBE</button>
-            <button data-sticker="👍 LIKE" class="sticker-btn py-2 px-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-blue-200 text-xs font-bold">👍 LIKE</button>
-            <button data-sticker="● LIVE" class="sticker-btn py-2 px-2 rounded-lg bg-red-500/25 hover:bg-red-500/40 border border-red-400/50 text-white text-xs font-bold">● LIVE</button>
-            <button data-sticker="PRO TIP" class="sticker-btn py-2 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-bold">PRO TIP</button>
-            <button data-sticker="NEW" class="sticker-btn py-2 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-bold">NEW</button>
-            <button data-sticker="IMPORTANT" class="sticker-btn py-2 px-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-200 text-xs font-bold">IMPORTANT</button>
-          </div>
-          <div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold pt-2">Pointers & Reactions</div>
-          <div class="grid grid-cols-4 gap-2 text-lg">
-            <button data-sticker="🔥" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">🔥</button>
-            <button data-sticker="💯" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">💯</button>
-            <button data-sticker="🤯" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">🤯</button>
-            <button data-sticker="👀" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">👀</button>
-            <button data-sticker="👑" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">👑</button>
-            <button data-sticker="⚡" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">⚡</button>
-            <button data-sticker="➡️" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">➡️</button>
-            <button data-sticker="✅" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">✅</button>
-          </div>
-        </div>
-
-        <!-- TRANSITIONS TAB -->
-        <div id="leftTabTransitions" class="hidden space-y-3">
-          <div class="text-[11px] text-gray-400 bg-bgBase/60 p-2.5 rounded-lg border border-borderSubtle">
-            Select a video/B-Roll clip on the timeline, then click <strong class="text-amber-300">In</strong> or <strong class="text-amber-300">Out</strong> to apply.
-          </div>
-          <div>
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-gray-400">Default Duration</span>
-              <span id="valLibTransDur" class="font-mono text-gray-200">0.6s</span>
-            </div>
-            <input id="inpLibTransDur" type="range" min="0.2" max="2.0" step="0.1" value="0.6" class="w-full" />
-          </div>
-          <div id="transitionsGrid" class="space-y-2"></div>
-        </div>
-
-        <!-- PRESETS TAB -->
-        <div id="leftTabPresets" class="hidden space-y-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Color Grading Looks</span>
-              <button id="btnSaveColorPreset" class="text-[10px] text-accent hover:underline font-semibold">+ Save Current</button>
-            </div>
-            <div id="colorPresetsList" class="space-y-1.5"></div>
-          </div>
-          <hr class="border-borderSubtle" />
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Text Style Presets</span>
-              <button id="btnSaveTextPreset" class="text-[10px] text-purple-300 hover:underline font-semibold">+ Save Current</button>
-            </div>
-            <div id="textPresetsList" class="space-y-1.5"></div>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- 2. CENTER: LIVE CANVAS PREVIEW PLAYER -->
-    <main class="flex-1 flex flex-col bg-bgBase min-w-0">
-      <div class="flex-1 flex items-center justify-center p-4 overflow-hidden relative">
-        <div id="canvasContainer" class="relative flex items-center justify-center w-full h-full">
-          <canvas id="previewCanvas" class="rounded-xl shadow-2xl shadow-black/60 border border-borderSubtle bg-black max-w-full max-h-full"></canvas>
-        </div>
-        <div id="relinkNotice" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-full text-[11px] font-medium backdrop-blur-sm">
-          Session restored! Please re-import any local video/audio files to relink media.
-        </div>
-      </div>
-
-      <!-- Playback Control Bar -->
-      <div class="h-12 shrink-0 bg-bgPanel/90 border-t border-borderSubtle px-4 flex items-center justify-between gap-4">
-        <div class="text-xs font-mono text-gray-300 w-28">
-          <span id="txtCurrentTime" class="text-accent font-semibold">00:00.0</span>
-          <span class="text-gray-600"> / </span>
-          <span id="txtTotalDuration">00:10.0</span>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button id="btnJumpStart" title="Jump to start" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-bgElevated transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-          </button>
-          <button id="btnPlayPause" title="Play / Pause (Space)" class="w-9 h-9 rounded-full bg-white text-slate-950 hover:bg-accent flex items-center justify-center shadow-lg transition-colors">
-            <svg id="iconPlay" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            <svg id="iconPause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          </button>
-        </div>
-
-        <div class="w-28 text-right text-[10px] text-gray-500">
-          Space: Play • Ctrl+B: Split
-        </div>
-      </div>
-    </main>
-
-    <!-- 3. RIGHT PANEL: PROPERTIES INSPECTOR -->
-    <aside class="w-72 lg:w-80 shrink-0 bg-bgPanel border-l border-borderSubtle flex flex-col min-h-0">
-      <div class="grid grid-cols-4 border-b border-borderSubtle bg-bgBase/50 text-[10px]">
-        <button data-insp-tab="color" class="insp-tab-btn py-2.5 font-semibold text-accent border-b-2 border-accent">Color/Mask</button>
-        <button data-insp-tab="motion" class="insp-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent">Motion</button>
-        <button data-insp-tab="fx" class="insp-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent">FX/Audio</button>
-        <button data-insp-tab="text" class="insp-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent">Text</button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-3.5 space-y-4">
-        <div id="inspEmptyState" class="text-center py-10 text-xs text-gray-500">
-          Select a clip on the timeline to inspect & edit its properties.
-        </div>
-
-        <!-- COLOR & MASK TAB -->
-        <div id="inspTabColor" class="hidden space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-[10px] uppercase tracking-wider text-accent font-bold">Pro Color Grading Suite</span>
-            <div class="flex items-center gap-2">
-              <button id="btnToggleBW" class="text-[9px] px-2 py-0.5 rounded bg-bgBase border border-borderSubtle text-gray-300 hover:border-accent">B&amp;W</button>
-              <button id="btnResetColor" class="text-[10px] text-red-400 hover:underline">Reset All</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-4 gap-1 bg-bgBase p-1 rounded-lg border border-borderSubtle text-[10px]">
-            <button data-cg-tab="basic" class="cg-tab-btn py-1 rounded font-semibold bg-bgElevated text-accent">Basic</button>
-            <button data-cg-tab="hsl" class="cg-tab-btn py-1 rounded font-medium text-gray-400 hover:text-white">HSL</button>
-            <button data-cg-tab="curves" class="cg-tab-btn py-1 rounded font-medium text-gray-400 hover:text-white">Curves</button>
-            <button data-cg-tab="wheels" class="cg-tab-btn py-1 rounded font-medium text-gray-400 hover:text-white">Wheels</button>
-          </div>
-
-          <div id="cgTabBasic" class="space-y-2 text-[11px]">
-            <div class="flex justify-between items-center"><span class="text-[9px] text-gray-500 uppercase font-bold">Light &amp; Color</span><button id="btnResetBasic" class="text-[9px] text-accent hover:underline">Reset Basic</button></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Temp</span><span id="valTemp" class="font-mono">0</span></div><input id="inpTemp" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Tint</span><span id="valTint" class="font-mono">0</span></div><input id="inpTint" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Hue</span><span id="valHue" class="font-mono">0°</span></div><input id="inpHue" type="range" min="-180" max="180" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Saturation</span><span id="valSat" class="font-mono">0</span></div><input id="inpSat" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Exposure</span><span id="valExposure" class="font-mono">0</span></div><input id="inpExposure" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Brightness</span><span id="valBright" class="font-mono">0</span></div><input id="inpBright" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Contrast</span><span id="valContrast" class="font-mono">0</span></div><input id="inpContrast" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Highlights</span><span id="valHighlights" class="font-mono">0</span></div><input id="inpHighlights" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Shadows</span><span id="valShadows" class="font-mono">0</span></div><input id="inpShadows" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Whites</span><span id="valWhites" class="font-mono">0</span></div><input id="inpWhites" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Blacks</span><span id="valBlacks" class="font-mono">0</span></div><input id="inpBlacks" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Illumination / Gamma</span><span id="valGamma" class="font-mono">0</span></div><input id="inpGamma" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Sharpen / Clarity</span><span id="valSharpen" class="font-mono">0</span></div><input id="inpSharpen" type="range" min="0" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Fade (Matte)</span><span id="valFade" class="font-mono">0</span></div><input id="inpFade" type="range" min="0" max="100" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Vignette</span><span id="valVignette" class="font-mono">0%</span></div><input id="inpVignette" type="range" min="0" max="90" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Grain (Film)</span><span id="valGrain" class="font-mono">0%</span></div><input id="inpGrain" type="range" min="0" max="80" value="0" class="w-full" /></div>
-          </div>
-
-          <div id="cgTabHsl" class="hidden space-y-3 text-[11px]">
-            <div class="flex justify-between items-center">
-              <span id="hslActiveLabel" class="text-[10px] font-bold uppercase text-red-400">Red Channel</span>
-              <div class="flex gap-2">
-                <button id="btnResetHslChannel" class="text-[9px] text-accent hover:underline">Reset Ch.</button>
-                <button id="btnResetHslAll" class="text-[9px] text-red-400 hover:underline">Reset All</button>
-              </div>
-            </div>
-            <div id="hslSwatchBar" class="grid grid-cols-8 gap-1.5 py-1"></div>
-            <div class="space-y-2 p-2.5 rounded-lg bg-bgBase border border-borderSubtle">
-              <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Hue Shift</span><span id="valHslH" class="font-mono">0</span></div><input id="inpHslH" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-              <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Saturation</span><span id="valHslS" class="font-mono">0</span></div><input id="inpHslS" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-              <div><div class="flex justify-between mb-0.5"><span class="text-gray-400">Luminance</span><span id="valHslL" class="font-mono">0</span></div><input id="inpHslL" type="range" min="-100" max="100" value="0" class="w-full" /></div>
-            </div>
-          </div>
-
-          <div id="cgTabCurves" class="hidden space-y-2.5 text-[11px]">
-            <div class="flex items-center justify-between">
-              <div class="flex gap-1">
-                <button data-curve-ch="master" class="curve-ch-btn px-2 py-0.5 rounded bg-white text-black font-bold text-[9px]">RGB</button>
-                <button data-curve-ch="r" class="curve-ch-btn px-2 py-0.5 rounded bg-bgBase border border-red-500/40 text-red-400 font-bold text-[9px]">R</button>
-                <button data-curve-ch="g" class="curve-ch-btn px-2 py-0.5 rounded bg-bgBase border border-emerald-500/40 text-emerald-400 font-bold text-[9px]">G</button>
-                <button data-curve-ch="b" class="curve-ch-btn px-2 py-0.5 rounded bg-bgBase border border-blue-500/40 text-blue-400 font-bold text-[9px]">B</button>
-              </div>
-              <button id="btnResetCurve" class="text-[9px] text-accent hover:underline">Reset</button>
-            </div>
-            <div class="bg-bgBase rounded-lg border border-borderSubtle p-1.5 flex flex-col items-center">
-              <canvas id="curveCanvas" width="220" height="180" class="w-full rounded cursor-crosshair bg-slate-950"></canvas>
-              <div class="text-[9px] text-gray-500 mt-1">Click to add • Drag to bend • Dbl-click to remove</div>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button data-curve-preset="sCurve" class="curve-preset-btn py-1 rounded bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[9px] text-gray-200">S-Curve</button>
-              <button data-curve-preset="fadeMatte" class="curve-preset-btn py-1 rounded bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[9px] text-gray-200">Fade Matte</button>
-              <button data-curve-preset="highContrast" class="curve-preset-btn py-1 rounded bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[9px] text-gray-200">High Contrast</button>
-              <button data-curve-preset="liftShadows" class="curve-preset-btn py-1 rounded bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[9px] text-gray-200">Lift Shadows</button>
-            </div>
-          </div>
-
-          <div id="cgTabWheels" class="hidden space-y-2.5 text-[11px]">
-            <div class="p-2 rounded-lg bg-bgBase border border-borderSubtle space-y-1.5">
-              <div class="flex justify-between items-center"><span class="font-semibold text-blue-300 text-[10px]">Shadows</span><span id="valWheelSh" class="font-mono text-[9px] text-gray-400">0%</span></div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><span class="text-[9px] text-gray-500">Hue</span><input id="inpWheelShH" type="range" min="0" max="360" value="200" class="w-full" /></div>
-                <div><span class="text-[9px] text-gray-500">Intensity</span><input id="inpWheelShI" type="range" min="0" max="100" value="0" class="w-full" /></div>
-              </div>
-            </div>
-            <div class="p-2 rounded-lg bg-bgBase border border-borderSubtle space-y-1.5">
-              <div class="flex justify-between items-center"><span class="font-semibold text-amber-200 text-[10px]">Midtones</span><span id="valWheelMid" class="font-mono text-[9px] text-gray-400">0%</span></div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><span class="text-[9px] text-gray-500">Hue</span><input id="inpWheelMidH" type="range" min="0" max="360" value="35" class="w-full" /></div>
-                <div><span class="text-[9px] text-gray-500">Intensity</span><input id="inpWheelMidI" type="range" min="0" max="100" value="0" class="w-full" /></div>
-              </div>
-            </div>
-            <div class="p-2 rounded-lg bg-bgBase border border-borderSubtle space-y-1.5">
-              <div class="flex justify-between items-center"><span class="font-semibold text-orange-300 text-[10px]">Highlights</span><span id="valWheelHi" class="font-mono text-[9px] text-gray-400">0%</span></div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><span class="text-[9px] text-gray-500">Hue</span><input id="inpWheelHiH" type="range" min="0" max="360" value="40" class="w-full" /></div>
-                <div><span class="text-[9px] text-gray-500">Intensity</span><input id="inpWheelHiI" type="range" min="0" max="100" value="0" class="w-full" /></div>
-              </div>
-            </div>
-            <button id="btnSaveColorPresetFromCG" class="w-full py-1.5 rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/40 text-accent text-[10px] font-semibold">
-              + Save as Color Preset
-            </button>
-          </div>
-
-          <hr class="border-borderSubtle" />
-          <div class="space-y-2.5 text-xs">
-            <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold block">Shape Masking</span>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button data-mask="none" class="mask-btn py-1.5 rounded-lg bg-bgBase border border-borderSubtle text-[10px] font-medium hover:border-accent">None</button>
-              <button data-mask="circle" class="mask-btn py-1.5 rounded-lg bg-bgBase border border-borderSubtle text-[10px] font-medium hover:border-accent">Circle</button>
-              <button data-mask="rect" class="mask-btn py-1.5 rounded-lg bg-bgBase border border-borderSubtle text-[10px] font-medium hover:border-accent">Rect</button>
-              <button data-mask="split" class="mask-btn py-1.5 rounded-lg bg-bgBase border border-borderSubtle text-[10px] font-medium hover:border-accent">Split</button>
-            </div>
-            <div><div class="flex justify-between mb-1"><span class="text-gray-400">Mask Size</span><span id="valMaskSize" class="font-mono">80%</span></div><input id="inpMaskSize" type="range" min="20" max="120" value="80" class="w-full" /></div>
-          </div>
-        </div>
-
-        <!-- MOTION / KEYFRAMES TAB -->
-        <div id="inspTabMotion" class="hidden space-y-3 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Keyframes (Ease In/Out)</span>
-            <label class="flex items-center gap-1.5 cursor-pointer">
-              <input id="inpKfEnabled" type="checkbox" class="accent-cyan-400" />
-              <span class="text-[11px] text-gray-200">Enable</span>
-            </label>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button data-kf-preset="zoomIn" class="kf-preset-btn py-1.5 px-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[10px] text-accent">Zoom In</button>
-            <button data-kf-preset="zoomOut" class="kf-preset-btn py-1.5 px-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[10px] text-accent">Zoom Out</button>
-            <button data-kf-preset="panRight" class="kf-preset-btn py-1.5 px-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[10px] text-accent">Pan L→R</button>
-          </div>
-          <div class="p-2.5 rounded-lg bg-bgBase border border-borderSubtle space-y-2">
-            <div class="text-[10px] font-semibold text-gray-400 uppercase">Start Keyframe</div>
-            <div><div class="flex justify-between mb-0.5"><span>Scale</span><span id="valKfS0" class="font-mono">1.0x</span></div><input id="inpKfS0" type="range" min="0.5" max="2.5" step="0.05" value="1" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span>Pos X</span><span id="valKfX0" class="font-mono">0%</span></div><input id="inpKfX0" type="range" min="-50" max="50" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span>Opacity</span><span id="valKfO0" class="font-mono">100%</span></div><input id="inpKfO0" type="range" min="0" max="100" value="100" class="w-full" /></div>
-          </div>
-          <div class="p-2.5 rounded-lg bg-bgBase border border-borderSubtle space-y-2">
-            <div class="text-[10px] font-semibold text-gray-400 uppercase">End Keyframe</div>
-            <div><div class="flex justify-between mb-0.5"><span>Scale</span><span id="valKfS1" class="font-mono">1.15x</span></div><input id="inpKfS1" type="range" min="0.5" max="2.5" step="0.05" value="1.15" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span>Pos X</span><span id="valKfX1" class="font-mono">0%</span></div><input id="inpKfX1" type="range" min="-50" max="50" value="0" class="w-full" /></div>
-            <div><div class="flex justify-between mb-0.5"><span>Opacity</span><span id="valKfO1" class="font-mono">100%</span></div><input id="inpKfO1" type="range" min="0" max="100" value="100" class="w-full" /></div>
-          </div>
-        </div>
-
-        <!-- FX / AUDIO TAB -->
-        <div id="inspTabFx" class="hidden space-y-3 text-xs">
-          <div>
-            <div class="flex justify-between mb-1"><span class="text-gray-400">Speed Control</span><span id="valSpeed" class="font-mono text-accent">1.0x</span></div>
-            <input id="inpSpeed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full" />
-          </div>
-          <hr class="border-borderSubtle" />
-          <div class="flex justify-between items-center">
-            <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Audio Controls</span>
-            <label class="flex items-center gap-1.5 cursor-pointer text-[11px]"><input id="inpMute" type="checkbox" class="accent-red-400" /> Mute</label>
-          </div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Volume</span><span id="valVol" class="font-mono">100%</span></div><input id="inpVol" type="range" min="0" max="200" value="100" class="w-full" /></div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Fade In</span><span id="valFadeIn" class="font-mono">0.0s</span></div><input id="inpFadeIn" type="range" min="0" max="3" step="0.1" value="0" class="w-full" /></div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Fade Out</span><span id="valFadeOut" class="font-mono">0.0s</span></div><input id="inpFadeOut" type="range" min="0" max="3" step="0.1" value="0" class="w-full" /></div>
-          <hr class="border-borderSubtle" />
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-gray-400 block mb-1">Transition In</label>
-              <select id="inpTransIn" class="w-full bg-bgBase border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-accent">
-                <option value="none">None</option>
-                <option value="fade">Cross Fade</option>
-                <option value="slideLeft">Slide Left</option>
-                <option value="slideRight">Slide Right</option>
-                <option value="zoomIn">Zoom In</option>
-                <option value="dipBlack">Dip to Black</option>
-                <option value="dipWhite">Dip to White</option>
-                <option value="flash">Flash</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] text-gray-400 block mb-1">Transition Out</label>
-              <select id="inpTransOut" class="w-full bg-bgBase border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-accent">
-                <option value="none">None</option>
-                <option value="fade">Cross Fade</option>
-                <option value="slideLeft">Slide Left</option>
-                <option value="zoomOut">Zoom Out</option>
-                <option value="dipBlack">Dip to Black</option>
-                <option value="dipWhite">Dip to White</option>
-                <option value="flash">Flash</option>
-              </select>
-            </div>
-          </div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Transition Dur.</span><span id="valTransDur" class="font-mono">0.6s</span></div><input id="inpTransDur" type="range" min="0.2" max="2.0" step="0.1" value="0.6" class="w-full" /></div>
-        </div>
-
-        <!-- TEXT STYLE TAB -->
-        <div id="inspTabText" class="hidden space-y-3 text-xs">
-          <div>
-            <label class="text-[10px] text-gray-400 block mb-1">Text Content</label>
-            <textarea id="inpTextContent" rows="2" class="w-full bg-bgBase border border-borderSubtle rounded-lg p-2 text-xs text-white focus:outline-none focus:border-accent"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-gray-400 block mb-1">Font Size</label>
-              <input id="inpTextSize" type="number" min="16" max="180" value="48" class="w-full bg-bgBase border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="text-[10px] text-gray-400 block mb-1">Text Color</label>
-              <input id="inpTextColor" type="color" value="#ffffff" class="w-full h-8 bg-bgBase border border-borderSubtle rounded-lg p-0.5 cursor-pointer" />
-            </div>
-          </div>
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-1.5 cursor-pointer"><input id="inpTextBg" type="checkbox" class="accent-cyan-400" /><span>Background Box</span></label>
-            <input id="inpTextBgColor" type="color" value="#000000" class="w-10 h-6 bg-bgBase border border-borderSubtle rounded p-0.5 cursor-pointer" />
-          </div>
-          <div>
-            <label class="text-[10px] text-gray-400 block mb-1">Animation</label>
-            <select id="inpTextAnim" class="w-full bg-bgBase border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-accent">
-              <option value="none">None</option>
-              <option value="fade">Fade In/Out</option>
-              <option value="slide">Slide In</option>
-              <option value="pop">Pop Up</option>
-              <option value="typewriter">Typewriter</option>
-            </select>
-          </div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Position X</span><span id="valTextX" class="font-mono">50%</span></div><input id="inpTextX" type="range" min="5" max="95" value="50" class="w-full" /></div>
-          <div><div class="flex justify-between mb-1"><span class="text-gray-400">Position Y</span><span id="valTextY" class="font-mono">80%</span></div><input id="inpTextY" type="range" min="5" max="95" value="80" class="w-full" /></div>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <!-- BOTTOM: MULTI-TRACK TIMELINE -->
-  <section class="h-52 shrink-0 bg-bgPanel border-t border-borderSubtle flex flex-col">
-    <div class="h-9 shrink-0 bg-bgBase/70 border-b border-borderSubtle px-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <button id="btnSplit" title="Split Clip at Playhead (Ctrl+B)" class="px-2.5 py-1 rounded-md bg-bgElevated hover:bg-gray-700 border border-borderSubtle text-[11px] font-medium text-gray-200 flex items-center gap-1.5">
-          ✂ Split <span class="text-[9px] text-gray-400">(Ctrl+B)</span>
-        </button>
-        <button id="btnDeleteClip" title="Delete Selected Clip (Del)" class="px-2.5 py-1 rounded-md bg-bgElevated hover:bg-red-500/20 border border-borderSubtle hover:border-red-500/40 text-[11px] font-medium text-gray-300 hover:text-red-300 flex items-center gap-1">
-          🗑 Delete
-        </button>
-      </div>
-      <div class="flex items-center gap-2 text-[10px] text-gray-400">
-        <span>Zoom</span>
-        <input id="inpTimelineZoom" type="range" min="30" max="180" value="80" class="w-24" />
-      </div>
-    </div>
-
-    <div id="timelineScroll" class="flex-1 overflow-x-auto overflow-y-auto relative">
-      <div id="timelineInner" class="relative min-w-full h-full flex flex-col" style="width: 1200px;">
-        <div id="timeRuler" class="h-6 bg-bgBase border-b border-borderSubtle relative cursor-pointer sticky top-0 z-10"></div>
-        <div class="flex h-11 border-b border-borderSubtle/60 relative">
-          <div class="w-20 shrink-0 bg-bgPanel border-r border-borderSubtle text-[10px] font-semibold text-purple-300 flex items-center justify-center sticky left-0 z-10">TEXT</div>
-          <div id="trackText" class="flex-1 relative bg-bgBase/30"></div>
-        </div>
-        <div class="flex h-14 border-b border-borderSubtle/60 relative">
-          <div class="w-20 shrink-0 bg-bgPanel border-r border-borderSubtle text-[10px] font-semibold text-accent flex items-center justify-center sticky left-0 z-10">VIDEO</div>
-          <div id="trackVideo" class="flex-1 relative bg-bgBase/50"></div>
-        </div>
-        <div class="flex h-11 border-b border-borderSubtle/60 relative">
-          <div class="w-20 shrink-0 bg-bgPanel border-r border-borderSubtle text-[10px] font-semibold text-emerald-300 flex items-center justify-center sticky left-0 z-10">AUDIO</div>
-          <div id="trackAudio" class="flex-1 relative bg-bgBase/30"></div>
-        </div>
-        <div id="playhead" class="absolute top-0 bottom-0 w-0.5 bg-cyan-400 pointer-events-none z-30" style="left: 80px;">
-          <div class="w-3 h-3 -ml-[5px] bg-cyan-400 rounded-sm rotate-45 -mt-1.5 shadow"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-56 right-5 bg-bgElevated border border-accent/40 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-opacity z-50"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+​<!-- CAPCUT-STYLE HOMEPAGE / PROJECTS DASHBOARD -->
+<div id="homeScreen" class="fixed inset-0 z-50 bg-bgBase flex flex-col overflow-y-auto">
+<div class="max-w-5xl w-full mx-auto px-6 py-8 flex-1 flex flex-col">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+<svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
+</svg>
+</div>
+<div>
+<h1 class="text-xl font-extrabold text-white tracking-tight">CutLite Studio</h1>
+<p class="text-xs text-gray-400">Your local CapCut-style AI facecam editor</p>
+</div>
+</div>
+<button id="btnCreateProjectHome" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition-all">
++ Create Project
+</button>
+</div>
+​<div class="flex items-center justify-between mb-4">
+<h2 class="text-xs uppercase tracking-wider font-bold text-gray-400">Recent Projects</h2>
+<span id="homeProjectCount" class="text-xs text-gray-500">0 projects</span>
+</div>
+​<div id="homeProjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</div>
+</div>
+​<!-- TOP HEADER BAR -->
+<header class="h-12 shrink-0 bg-bgPanel border-b border-borderSubtle px-3 flex items-center justify-between gap-2 z-30">
+<div class="flex items-center gap-2.5 min-w-0">
+<button id="btnGoHome" title="Back to Projects" class="px-2 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-300 hover:text-white transition-colors">
+← Home
+</button>
+<div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
+<svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM10 9v6l5-3-5-3Z"/>
+</svg>
+</div>
+<div class="truncate flex items-center gap-2">
+<span class="font-bold tracking-tight text-white text-sm">CutLite Studio</span>
+<span class="hidden sm:inline text-[10px] font-semibold text-accent px-2 py-0.5 rounded-full bg-accent/10 border border-accent/30">v5 • AI Ready</span>
+<span id="autoSaveBadge" class="hidden md:inline-flex items-center gap-1.5 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+Ready
+</span>
+</div>
+</div>
+​<div class="hidden lg:flex items-center gap-1.5">
+<button id="btnUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-gray-300 hover:text-white disabled:opacity-40 transition-colors">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+</button>
+<button id="btnRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-gray-300 hover:text-white disabled:opacity-40 transition-colors">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+</button>
+<div class="h-4 w-px bg-borderSubtle mx-1"></div>
+<button id="btnSaveProject" class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-200 transition-colors">Save .json</button>
+<label class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-[11px] font-medium text-gray-200 cursor-pointer transition-colors">
+Open
+<input id="openProjectInput" type="file" accept=".json,.cutlite.json" class="hidden" />
+</label>
+<button id="btnNewProject" class="px-2.5 py-1 rounded-lg bg-bgBase hover:bg-red-500/20 border border-borderSubtle hover:border-red-500/40 text-[11px] font-medium text-gray-300 hover:text-red-300 transition-colors">New</button>
+</div>
+​<div class="flex items-center gap-2">
+<div class="flex bg-bgBase p-0.5 rounded-lg border border-borderSubtle text-[11px]">
+<button id="btnRatio169" class="px-2.5 py-1 rounded-md font-semibold bg-bgElevated text-accent transition-all">16:9</button>
+<button id="btnRatio916" class="px-2.5 py-1 rounded-md font-semibold text-gray-400 hover:text-white transition-all">9:16</button>
+</div>
+<button id="btnExport" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition-all">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+<span id="exportBtnText">Export .webm</span>
+</button>
+</div>
+</header>
+​<!-- FREE AI ASSISTANT PROMPT BAR -->
+<div class="h-10 shrink-0 bg-bgBase border-b border-borderSubtle px-3 flex items-center gap-2 z-20">
+<span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 shrink-0 flex items-center gap-1">
+✨ Free AI Edit
+</span>
+<input id="aiPromptInput" type="text" placeholder="Try: 'text lagao Subscribe Now' • 'zoom in' • 'cinematic color' • 'black and white' • 'circle mask' • 'speed 1.5x' • 'broll glitch'"
+class="flex-1 bg-bgPanel border border-borderSubtle focus:border-accent rounded-lg px-3 py-1 text-xs text-white placeholder-gray-500 focus:outline-none" />
+<button id="btnRunAiPrompt" class="px-3 py-1 rounded-lg bg-accent/20 hover:bg-accent/35 border border-accent/50 text-accent font-semibold text-xs shrink-0 transition-colors">
+Apply
+</button>
+</div>
+​<!-- MAIN WORKSPACE -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+​<!-- 1. LEFT PANEL -->
+<aside class="w-72 lg:w-80 shrink-0 bg-bgPanel border-r border-borderSubtle flex flex-col min-h-0">
+<div class="grid grid-cols-6 border-b border-borderSubtle bg-bgBase/50 text-[10px]">
+<button data-left-tab="media" class="left-tab-btn py-2.5 font-semibold text-accent border-b-2 border-accent flex items-center justify-center">Media</button>
+<button data-left-tab="broll" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">B-Roll</button>
+<button data-left-tab="text" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Text</button>
+<button data-left-tab="stickers" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Stickers</button>
+<button data-left-tab="transitions" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Trans.</button>
+<button data-left-tab="presets" class="left-tab-btn py-2.5 font-medium text-gray-400 hover:text-white border-b-2 border-transparent flex items-center justify-center">Presets</button>
+</div>
+​<div class="flex-1 overflow-y-auto p-3 space-y-3">
+<!-- MEDIA TAB -->
+<div id="leftTabMedia" class="space-y-3">
+<label id="dropZone" class="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-gray-600 hover:border-accent bg-bgBase/60 cursor-pointer transition-colors text-center group">
+<input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple class="hidden" />
+<div class="w-9 h-9 rounded-full bg-bgElevated group-hover:bg-accent/15 flex items-center justify-center text-gray-300 group-hover:text-accent mb-2 transition-colors">
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+</div>
+<span class="text-xs font-medium text-gray-200">Import Video / Audio / Image</span>
+<span class="text-[10px] text-gray-500 mt-0.5">100% Local — Zero Upload</span>
+</label>
+​<button id="btnLoadDemo" class="w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-cyan-500/20 to-teal-500/20 hover:from-cyan-500/30 hover:to-teal-500/30 border border-accent/40 text-accent text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+Load Demo Facecam Clip
+</button>
+​<div>
+<div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-2">Project Media</div>
+<div id="mediaLibraryList" class="space-y-1.5 text-xs text-gray-400">
+<p class="text-[11px] text-gray-500 italic py-2">No media imported yet. Click Demo above or import a local file.</p>
+</div>
+</div>
+​<div class="pt-2 border-t border-borderSubtle">
+<div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-2">Audio / BGM</div>
+<label class="w-full py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-all mb-2">
+<input id="audioOnlyInput" type="file" accept="audio/*" multiple class="hidden" />
++ Import Audio / BGM
+</label>
+<div id="audioLibraryList" class="space-y-1.5 text-xs text-gray-400"></div>
+</div>
+</div>
+​<!-- B-ROLL TAB -->
+<div id="leftTabBroll" class="hidden space-y-3">
+<div class="text-[11px] text-gray-400 bg-bgBase/60 p-2.5 rounded-lg border border-borderSubtle">
+6 procedural animated Canvas B-Roll clips — instant playback & fully color-gradable.
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button data-broll="grid" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-accent text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-slate-900 to-cyan-950 border border-cyan-500/30 flex items-center justify-center text-[10px] font-mono text-cyan-300">#GRID</div>
+<div class="text-[11px] font-medium text-gray-200">Dark Grid Motion</div>
+<div class="text-[9px] text-gray-500">Tech / Business</div>
+</button>
+<button data-broll="bokeh" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-amber-400 text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-amber-950 to-stone-900 border border-amber-500/30 flex items-center justify-center text-[10px] text-amber-300">● ○ ●</div>
+<div class="text-[11px] font-medium text-gray-200">Floating Bokeh</div>
+<div class="text-[9px] text-gray-500">Cinematic Glow</div>
+</button>
+<button data-broll="glitch" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-pink-400 text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-zinc-900 to-fuchsia-950 border border-pink-500/30 flex items-center justify-center text-[10px] font-mono text-pink-300">▓▒░</div>
+<div class="text-[11px] font-medium text-gray-200">Glitch Static</div>
+<div class="text-[9px] text-gray-500">Hook / Flash</div>
+</button>
+<button data-broll="aura" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-indigo-400 text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-gradient-to-br from-indigo-950 via-purple-900 to-teal-900 border border-indigo-400/30 flex items-center justify-center text-[10px] text-indigo-200">〰</div>
+<div class="text-[11px] font-medium text-gray-200">Gradient Aura</div>
+<div class="text-[9px] text-gray-500">Minimal Wave</div>
+</button>
+<button data-broll="spotlight" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-gray-400 text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-[radial-gradient(circle,_#475569_0%,_#09090b_80%)] border border-gray-600 flex items-center justify-center text-[10px] text-gray-200">◎</div>
+<div class="text-[11px] font-medium text-gray-200">Spotlight Focus</div>
+<div class="text-[9px] text-gray-500">Dramatic BG</div>
+</button>
+<button data-broll="countdown" class="broll-btn p-2.5 rounded-xl bg-bgBase hover:bg-bgElevated border border-borderSubtle hover:border-emerald-400 text-left transition-all">
+<div class="h-12 rounded-lg mb-2 bg-zinc-900 border border-emerald-500/40 flex items-center justify-center text-sm font-bold text-emerald-300">3-2-1</div>
+<div class="text-[11px] font-medium text-gray-200">Countdown 3-2-1</div>
+<div class="text-[9px] text-gray-500">3s Intro Timer</div>
+</button>
+</div>
+</div>
+​<!-- TEXT & TEMPLATES TAB -->
+<div id="leftTabText" class="hidden space-y-3">
+<button id="btnAddText" class="w-full py-2 px-3 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
++ Add Default Text Overlay
+</button>
+<label class="w-full py-2 px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all">
+<input id="srtFileInput" type="file" accept=".srt" class="hidden" />
+Import .SRT Subtitles
+</label>
+<div class="space-y-2 pt-1">
+<div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">7 YouTube Text Templates</div>
+<button data-text-preset="lowerThird" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="border-l-4 border-accent pl-2">
+<div class="font-bold text-white text-xs">YOUR NAME • CREATOR</div>
+<div class="text-[10px] text-gray-400">Lower Third Bar • Slide</div>
+</div>
+</button>
+<button data-text-preset="hook" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-extrabold text-yellow-300 text-xs bg-black/80 inline-block px-2 py-0.5 rounded">WATCH THIS FIRST!</div>
+<div class="text-[10px] text-gray-500 mt-1">Bold Hook Caption • Pop Up</div>
+</button>
+<button data-text-preset="cinematic" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-semibold text-white text-xs tracking-[0.2em]">CINEMATIC TITLE</div>
+<div class="text-[10px] text-gray-500 mt-0.5">Clean tracked white • Fade</div>
+</button>
+<button data-text-preset="cta" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-bold text-white text-[11px] bg-red-600 inline-block px-2.5 py-0.5 rounded-full">SUBSCRIBE</div>
+<div class="text-[10px] text-gray-500 mt-1">Subscribe CTA Pill • Pop Up</div>
+</button>
+<button data-text-preset="chapter" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-bold text-accent text-xs">01. INTRO</div>
+<div class="text-[10px] text-gray-500">Chapter Marker • Slide</div>
+</button>
+<button data-text-preset="quote" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-medium text-gray-100 text-xs bg-slate-900 border border-gray-600 inline-block px-2 py-0.5 rounded">"Key takeaway here"</div>
+<div class="text-[10px] text-gray-500 mt-1">Quote Box • Fade</div>
+</button>
+<button data-text-preset="typewriter" class="text-preset-btn w-full p-2.5 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle text-left transition-colors">
+<div class="font-mono text-emerald-300 text-xs">Typing caption...|</div>
+<div class="text-[10px] text-gray-500 mt-0.5">Typewriter Subtitle</div>
+</button>
+</div>
+</div>
+​<!-- STICKERS TAB -->
+<div id="leftTabStickers" class="hidden space-y-3">
+<div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">YouTube CTA & Creator Badges</div>
+<div class="grid grid-cols-2 gap-2">
+<button data-sticker="🔔 SUBSCRIBE" class="sticker-btn py-2 px-2 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 text-xs font-bold">🔔 SUBSCRIBE</button>
+<button data-sticker="👍 LIKE" class="sticker-btn py-2 px-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-blue-200 text-xs font-bold">👍 LIKE</button>
+<button data-sticker="● LIVE" class="sticker-btn py-2 px-2 rounded-lg bg-red-500/25 hover:bg-red-500/40 border border-red-400/50 text-white text-xs font-bold">● LIVE</button>
+<button data-sticker="PRO TIP" class="sticker-btn py-2 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-bold">PRO TIP</button>
+<button data-sticker="NEW" class="sticker-btn py-2 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-xs font-bold">NEW</button>
+<button data-sticker="IMPORTANT" class="sticker-btn py-2 px-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-200 text-xs font-bold">IMPORTANT</button>
+</div>
+<div class="text-[10px] uppercase tracking-wider text-gray-500 font-bold pt-2">Pointers & Reactions</div>
+<div class="grid grid-cols-4 gap-2 text-lg">
+<button data-sticker="🔥" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">🔥</button>
+<button data-sticker="💯" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">💯</button>
+<button data-sticker="🤯" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">🤯</button>
+<button data-sticker="👀" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">👀</button>
+<button data-sticker="👑" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">👑</button>
+<button data-sticker="⚡" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">⚡</button>
+<button data-sticker="➡️" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">➡️</button>
+<button data-sticker="✅" class="sticker-btn py-2 rounded-lg bg-bgBase hover:bg-bgElevated border border-borderSubtle">✅</button>
+</div>
+</div>
+​<!-- TRANSITIONS TAB -->
+<div id="leftTabTransitions" class="hidden space-y-3">
+<div class="text-[11px] text-gray-400 bg-bgBase/60 p-2.5 rounded-lg border border-borderSubtle">
+Select a video/B-Roll clip on the timeline, then click <strong class="text-amber-300">In</
